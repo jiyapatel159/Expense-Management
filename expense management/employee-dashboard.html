@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Management - Submit Expense</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .breadcrumb span {
+            color: #17a2b8;
+            font-weight: 600;
+        }
+
+        .breadcrumb .arrow {
+            color: #ccc;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .form-header h2 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .attach-receipt-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .attach-receipt-btn:hover {
+            background: #5a6268;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        /* Remove spinner arrows from number input */
+        .form-group input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .form-group input[type="number"]::-webkit-outer-spin-button,
+        .form-group input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #17a2b8;
+            box-shadow: 0 0 0 3px rgba(23, 162, 184, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Currency Input */
+        .currency-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .currency-input input {
+            flex: 1;
+        }
+
+        .currency-symbol {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #555;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .currency-select {
+            min-width: 150px;
+        }
+
+        .currency-display {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border: 1px solid #e1e5e9;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .currency-display span {
+            margin-right: 5px;
+        }
+
+        #currencySymbol {
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        #displayAmount {
+            color: #28a745;
+            font-size: 16px;
+        }
+
+        /* Approval Status Section */
+        .approval-status {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .approval-status h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .status-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .status-item {
+            text-align: center;
+        }
+
+        .status-item label {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .status-item span {
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Submit Button */
+        .submit-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-draft {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-draft:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        /* Currency Conversion Note */
+        .currency-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .currency-note strong {
+            color: #d63031;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .currency-input {
+                flex-direction: column;
+            }
+
+            .status-info {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Submit Expense</h1>
+            <div class="breadcrumb">
+                <span>Draft</span>
+                <span class="arrow">→</span>
+                <span>Waiting approval</span>
+                <span class="arrow">→</span>
+                <span>Approved</span>
+            </div>
+        </div>
+
+        <div class="form-container">
+            <div class="form-header">
+                <h2>Expense Details</h2>
+                <button class="attach-receipt-btn" onclick="attachReceipt()">
+                    <i class="fas fa-paperclip"></i>
+                    Attach Receipt
+                </button>
+            </div>
+
+            <form id="expenseForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <input type="text" id="description" name="description" placeholder="Enter expense description" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="food">Food</option>
+                            <option value="travel">Travel</option>
+                            <option value="office">Office</option>
+                            <option value="miscellaneous">Miscellaneous</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="totalAmount">Total amount in currency selection</label>
+                    <div class="currency-input">
+                        <input type="number" id="totalAmount" name="amount" placeholder="567" step="0.01" required>
+                        <select id="currency" name="currency" class="currency-select" onchange="updateCurrencySymbol()">
+                            <option value="USD">USD - US Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - British Pound</option>
+                            <option value="INR">INR - Indian Rupee</option>
+                            <option value="CAD">CAD - Canadian Dollar</option>
+                            <option value="AUD">AUD - Australian Dollar</option>
+                            <option value="JPY">JPY - Japanese Yen</option>
+                            <option value="SGD">SGD - Singapore Dollar</option>
+                            <option value="CHF">CHF - Swiss Franc</option>
+                            <option value="CNY">CNY - Chinese Yuan</option>
+                        </select>
+                    </div>
+                    <div class="currency-display">
+                        <span>Amount: </span>
+                        <span id="currencySymbol">$</span>
+                        <span id="displayAmount">0.00</span>
+                    </div>
+                    <div class="currency-note">
+                        <strong>Note:</strong> Employee can submit expense in any currency (currency in which he spent the money in receipt). In manager's approval dashboard, the amount should get auto-converted to base currency of the company with real-time today's currency conversion rates.
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="expenseDate">Expense Date</label>
+                        <input type="date" id="expenseDate" name="expenseDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="paidBy">Paid By</label>
+                        <select id="paidBy" name="paidBy" required>
+                            <option value="">Select Payment Method</option>
+                            <option value="Sarah">Sarah</option>
+                            <option value="Company Card">Company Card</option>
+                            <option value="Personal Card">Personal Card</option>
+                            <option value="Cash">Cash</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="remarks">Remarks</label>
+                    <textarea id="remarks" name="remarks" placeholder="Enter any additional remarks or notes"></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="itemDescription">Item Description</label>
+                    <textarea id="itemDescription" name="itemDescription" placeholder="Detailed description of items purchased"></textarea>
+                </div>
+
+                <!-- Approval Status Section -->
+                <div class="approval-status">
+                    <h3>Approval Status</h3>
+                    <div class="status-info">
+                        <div class="status-item">
+                            <label>Approver</label>
+                            <span id="approverName">Sarah</span>
+                        </div>
+                        <div class="status-item">
+                            <label>Status</label>
+                            <span id="approvalStatus">Draft</span>
+                        </div>
+                        <div class="status-item">
+                            <label>Time</label>
+                            <span id="approvalTime">12:44 4th Oct, 2025</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="submit-section">
+                    <button type="button" class="btn-draft" onclick="saveDraft()">Save as Draft</button>
+                    <button type="submit" class="btn-submit">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Currency symbols mapping
+        const currencySymbols = {
+            'USD': '$',
+            'EUR': '€',
+            'GBP': '£',
+            'INR': '₹',
+            'CAD': 'C$',
+            'AUD': 'A$',
+            'JPY': '¥',
+            'SGD': 'S$',
+            'CHF': 'CHF',
+            'CNY': '¥'
+        };
+
+        // Initialize form
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('expenseDate').value = today;
+            
+            // Update approval time
+            updateApprovalTime();
+            
+            // Load draft data if editing
+            loadDraft();
+            
+            // Add event listeners for amount and currency
+            document.getElementById('totalAmount').addEventListener('input', updateAmountDisplay);
+            document.getElementById('currency').addEventListener('change', updateCurrencySymbol);
+            
+            // Initialize display
+            updateCurrencySymbol();
+        });
+
+        // Update currency symbol and amount display
+        function updateCurrencySymbol() {
+            const currency = document.getElementById('currency').value;
+            const amount = document.getElementById('totalAmount').value;
+            document.getElementById('currencySymbol').textContent = currencySymbols[currency];
+            document.getElementById('displayAmount').textContent = amount || '0.00';
+        }
+
+        // Update amount display when amount changes
+        function updateAmountDisplay() {
+            const amount = document.getElementById('totalAmount').value;
+            document.getElementById('displayAmount').textContent = amount || '0.00';
+        }
+
+        // Attach receipt functionality
+        function attachReceipt() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*,.pdf';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    alert(`Receipt "${file.name}" attached successfully! OCR processing would extract expense details automatically.`);
+                    // Here you would implement OCR processing
+                    // For demo, we'll just show a success message
+                }
+            };
+            input.click();
+        }
+
+
+        // Update approval time
+        function updateApprovalTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false, 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            const dateString = now.toLocaleDateString('en-US', { 
+                day: 'numeric', 
+                month: 'short', 
+                year: 'numeric' 
+            });
+            document.getElementById('approvalTime').textContent = `${timeString} ${dateString}`;
+        }
+
+        // Form submission
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const expenseData = {
+                description: formData.get('description'),
+                category: formData.get('category'),
+                amount: formData.get('amount'),
+                currency: formData.get('currency'),
+                expenseDate: formData.get('expenseDate'),
+                paidBy: formData.get('paidBy'),
+                remarks: formData.get('remarks'),
+                itemDescription: formData.get('itemDescription'),
+                status: 'submitted',
+                submittedAt: new Date().toISOString()
+            };
+
+            // Simulate form submission
+            console.log('Expense submitted:', expenseData);
+            
+            // Show success message
+            alert('Expense submitted successfully! It will now appear in your manager\'s approval queue.');
+            
+            // Update status
+            document.getElementById('approvalStatus').textContent = 'Submitted';
+            document.getElementById('approvalTime').textContent = new Date().toLocaleString();
+            
+            // Redirect back to dashboard after a delay
+            setTimeout(() => {
+                window.location.href = 'employee-dashboard.html';
+            }, 2000);
+        });
+
+        // Auto-save draft functionality
+        let autoSaveTimeout;
+        document.querySelectorAll('input, select, textarea').forEach(field => {
+            field.addEventListener('input', function() {
+                clearTimeout(autoSaveTimeout);
+                autoSaveTimeout = setTimeout(() => {
+                    saveDraft(true); // Silent auto-save
+                }, 2000);
+            });
+        });
+
+        // Save as draft functionality
+        function saveDraft(silent = false) {
+            const formData = new FormData(document.getElementById('expenseForm'));
+            const draftData = {
+                description: formData.get('description'),
+                category: formData.get('category'),
+                amount: formData.get('amount'),
+                currency: formData.get('currency'),
+                expenseDate: formData.get('expenseDate'),
+                paidBy: formData.get('paidBy'),
+                remarks: formData.get('remarks'),
+                itemDescription: formData.get('itemDescription'),
+                status: 'draft',
+                savedAt: new Date().toISOString()
+            };
+
+            // Save to localStorage
+            const drafts = JSON.parse(localStorage.getItem('expenseDrafts') || '[]');
+            const existingDraftIndex = drafts.findIndex(d => d.id === getDraftId());
+            
+            if (existingDraftIndex >= 0) {
+                drafts[existingDraftIndex] = { ...draftData, id: getDraftId() };
+            } else {
+                drafts.push({ ...draftData, id: generateDraftId() });
+            }
+            
+            localStorage.setItem('expenseDrafts', JSON.stringify(drafts));
+
+            if (!silent) {
+                alert('Draft saved successfully! You can continue editing later.');
+                // Update status
+                document.getElementById('approvalStatus').textContent = 'Draft';
+                document.getElementById('approvalTime').textContent = new Date().toLocaleString();
+            }
+        }
+
+        // Generate draft ID
+        function generateDraftId() {
+            return 'draft_' + Date.now();
+        }
+
+        // Get draft ID from URL or generate new one
+        function getDraftId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('draft') || generateDraftId();
+        }
+
+        // Load draft data if editing
+        function loadDraft() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const draftId = urlParams.get('draft');
+            
+            if (draftId) {
+                const drafts = JSON.parse(localStorage.getItem('expenseDrafts') || '[]');
+                const draft = drafts.find(d => d.id === draftId);
+                
+                if (draft) {
+                    // Populate form with draft data
+                    document.getElementById('description').value = draft.description || '';
+                    document.getElementById('category').value = draft.category || '';
+                    document.getElementById('totalAmount').value = draft.amount || '';
+                    document.getElementById('currency').value = draft.currency || 'USD';
+                    document.getElementById('expenseDate').value = draft.expenseDate || '';
+                    document.getElementById('paidBy').value = draft.paidBy || '';
+                    document.getElementById('remarks').value = draft.remarks || '';
+                    document.getElementById('itemDescription').value = draft.itemDescription || '';
+                    
+                    // Update currency symbol and amount display
+                    updateCurrencySymbol();
+                    
+                    // Update status
+                    document.getElementById('approvalStatus').textContent = 'Draft';
+                    document.getElementById('approvalTime').textContent = new Date(draft.savedAt).toLocaleString();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
